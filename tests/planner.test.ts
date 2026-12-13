@@ -751,3 +751,25 @@ test("unverified access and allergy needs in the mood text prevent venue suggest
     assert.ok(plan.stops.every((s) => s.dataKind === "at-home"));
   }
 });
+test("mixed preference chips alone cannot make every activity mandatory", async () => {
+  const { mergeIntent } = await import("../lib/intent.ts");
+  const { rankRoutes } = await import("../lib/planner.ts");
+  const raw = { ...example, city: "Mumbai" };
+  const hint = {
+    primaryIntent: "mixed",
+    requiredInterests: example.interests,
+    liveMusic: true,
+    pace: "gentle",
+    query: "a casual trip",
+    diet: "vegetarian",
+  } as const;
+  const prefs = mergeIntent(parseUserPreferences(raw), hint);
+  assert.deepEqual(prefs.requiredInterests, []);
+  assert.equal(prefs.liveMusic, false);
+  assert.ok(rankRoutes(catalog, prefs, {}).routes.length > 0);
+  const explicit = mergeIntent(
+    parseUserPreferences({ ...raw, mood: "Lunch is essential." }),
+    hint,
+  );
+  assert.deepEqual(explicit.requiredInterests, ["food"]);
+});

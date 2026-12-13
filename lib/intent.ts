@@ -44,11 +44,27 @@ export function basicIntent(interests: string[], mood: string) {
 
 export function mergeIntent(p: Preferences, hint: Call["intent"]): Preferences {
   const vegan = p.vegan || hint.diet === "vegan";
-  const liveMusic = p.liveMusic || hint.liveMusic;
+  // A chip is a preference. Require evidence in the user's own words
+  // before letting the model turn it into a hard requirement.
+  const liveMusic =
+    p.liveMusic ||
+    (hint.liveMusic &&
+      /\b(live|concert|performances?|gig|recital|band|on stage)\b/i.test(
+        p.mood,
+      ));
+  const allRequired =
+    /\b(?:all|both|every)\s+(?:of\s+)?(?:my |the |these )?(?:interests|choices|activities|selections)\b/i.test(
+      p.mood,
+    );
   const requiredInterests = [
     ...new Set([
       ...p.requiredInterests,
-      ...hint.requiredInterests.filter((i) => p.interests.includes(i)),
+      ...hint.requiredInterests.filter(
+        (i) =>
+          p.interests.includes(i) &&
+          (allRequired ||
+            (Object.hasOwn(mustHave, i) && mustHave[i].test(p.mood))),
+      ),
       ...(liveMusic ? ["music"] : []),
     ]),
   ];

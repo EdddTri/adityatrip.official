@@ -1,6 +1,6 @@
 # Saturday, Sorted — Perfect Saturday Planner
 
-[Open the Saturday planner](https://edddtri.github.io/adityatrip.official/) · [Source code](https://github.com/EdddTri/adityatrip.official) · [Watch the demo (MP4)](https://raw.githubusercontent.com/EdddTri/adityatrip.official/main/demo/Saturday-demo.mp4)
+[Open the Saturday planner](https://edddtri.github.io/adityatrip.official/) · [Source code](https://github.com/EdddTri/adityatrip.official) · [Watch the demo (MP4)](https://edddtri.github.io/adityatrip.official/demo/)
 
 Plan a Saturday for one person in INR. Start with the prefilled Bangalore example, click **Plan my Saturday**, and open **Behind your plan** for the execution trace. No account or visitor API key is needed. The result badge shows which planner produced the itinerary.
 
@@ -61,6 +61,10 @@ flowchart TD
 6. The model gets the shortlist and place evidence as a [function result](https://developers.openai.com/api/docs/guides/function-calling) linked to the original call. It chooses a complete route key from a strict enumeration and explains why each stop fits. The server checks explanation count and required interests again. Code owns times, costs, links and final checks. A rejected draft gets one revision. A provider failure or a second rejection switches to the best local route.
 7. [The endpoint](app/api/plan/route.ts) streams newline-delimited JSON with trace, result and error events. [The UI](app/page.tsx) shows tool names, cumulative elapsed times, source counts and trade-offs. The trace describes operations and outcomes.
 
+## Clarifying preferences
+
+For a vague mood such as “not sure”, the UI asks one pace question before requesting a plan. With multiple interests, an activity becomes mandatory only if the user explicitly requests it. Select one interest to make that interest required.
+
 ## When no route fits
 
 [Clarification logic](lib/clarify.ts) can suggest a new budget, start time or duration based on a compatible stop. The planner also offers a wider search for vegan meals when no eligible record is available. The user can accept a change, edit the original form or view a free home idea. A changed request starts a fresh graph run. Dietary and access restrictions are never removed by these buttons. The result carries an optional `clarification` object. The UI shows the question first and keeps the home alternative hidden until requested. An unsupported city or unverifiable restriction displays a coverage warning with a labeled home option.
@@ -81,7 +85,7 @@ The app has no performance schedule. A live music request therefore gets a clari
 | Bangalore, Art, indoors only, 09:00, three hours | If the guide has no match at 09:00, try a later start. |
 | Remove all interests | A request to choose one. |
 
-[Tests](tests/planner.test.ts) include 32 tests covering intent preservation, follow-up choices, wider-search filtering and 96 combinations of cities, budgets, durations and restrictions, plus mocked AI success, repair, failure and invalid IDs. These are functional checks. They do not measure classifier accuracy or guarantee real-world conditions.
+[Tests](tests/planner.test.ts) include 33 tests covering intent preservation, follow-up choices, wider-search filtering and 96 combinations of cities, budgets, durations and restrictions, plus mocked AI success, repair, failure and invalid IDs. These are functional checks. They do not measure classifier accuracy or guarantee real-world conditions.
 
 ## Evaluation and monitoring
 

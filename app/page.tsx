@@ -87,6 +87,7 @@ export default function Home() {
   const [aiReady, setAiReady] = useState<boolean | null>(null);
   const [traceOpen, setTraceOpen] = useState(false);
   const [about, setAbout] = useState(false);
+  const [askPace, setAskPace] = useState(false);
   const [showHome, setShowHome] = useState(false);
   const [retryable, setRetryable] = useState(false);
   const question = plan?.clarification && !showHome ? plan.clarification : null;
@@ -119,6 +120,7 @@ export default function Home() {
     };
   }, [about]);
   function update<K extends keyof Input>(key: K, value: Input[K]) {
+    setAskPace(false);
     setInput((p) => ({ ...p, widerFoodSearch: false, [key]: value }));
     setError("");
     setFormChanged(Boolean(plan));
@@ -174,6 +176,18 @@ export default function Home() {
       setError("What sounds enjoyable? Pick at least one interest.");
       return;
     }
+    if (
+      /^(?:anything|whatever|not sure|unsure|i (?:don['’]?t know|am not sure)|i['’]?m not sure|idk|no idea|no preference|surprise me|something fun)[.!?…\s]*$/i.test(
+        current.mood.trim(),
+      )
+    ) {
+      setPlan(null);
+      setTrace([]);
+      setError("");
+      setAskPace(true);
+      return;
+    }
+    setAskPace(false);
     setShowHome(false);
     setBusy(true);
     setError("");
@@ -576,7 +590,7 @@ export default function Home() {
               <span
                 className={`mode-tag ${plan?.mode === "basic" ? "basic" : ""}`}
               >
-                {question
+                {question || askPace
                   ? "Your choice"
                   : plan
                     ? plan.fallback
@@ -622,7 +636,46 @@ export default function Home() {
                 </p>
               </div>
             )}
-            {!plan && !busy && (
+            {askPace && !busy && (
+              <div className="choice-card" aria-live="polite">
+                <span className="choice-icon">
+                  <SlidersHorizontal size={22} />
+                </span>
+                <h2 id="result-title">What pace sounds good?</h2>
+                <p>
+                  Choose a relaxed outing, a more active day, or leave room for
+                  either. We’ll keep your interests and limits.
+                </p>
+                <div className="choice-actions">
+                  {[
+                    "Take it easy",
+                    "Feeling adventurous",
+                    "Keep it flexible",
+                  ].map((mood) => (
+                    <button
+                      key={mood}
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !(
+                            document.getElementById(
+                              "planner-form",
+                            ) as HTMLFormElement
+                          ).reportValidity()
+                        )
+                          return;
+                        const next = { ...input, mood };
+                        setInput(next);
+                        void requestPlan(next);
+                      }}
+                    >
+                      {mood}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {!plan && !busy && !askPace && (
               <div className="empty-state">
                 <div className="empty-art" aria-hidden="true">
                   <div className="art-orbit orbit-one" />

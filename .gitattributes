@@ -1,0 +1,9 @@
+# Keep host-specific settings and unused starter files out of source archives.
+/.openai export-ignore
+/.npmrc export-ignore
+/components.json export-ignore
+/components/ui export-ignore
+/hooks/use-mobile.ts export-ignore
+/lib/utils.ts export-ignore
+/vendor/shadcn-tailwind-4.13.0.css export-ignore
+/vendor/shadcn-tailwind-4.13.0.LICENSE.md export-ignore
